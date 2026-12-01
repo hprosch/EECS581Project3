@@ -13,8 +13,9 @@ def getWordDifficullty(i: str) -> float:
     x = 0
     guesses = []
     while gameawnser != i:
+        available_guesses = [word for word in game.VALIDATION_LIST if word not in guesses]
         gameawnser = autoGuess.NextBest(
-            guesses, i, game.ANSWER_LIST, game.VALIDATION_LIST
+            guesses, i, game.ANSWER_LIST, available_guesses
         )
         guesses.append(gameawnser)
         x += 1
@@ -22,7 +23,7 @@ def getWordDifficullty(i: str) -> float:
 
 
 # Daniel Van Dalsem 11/25/2026
-def calcDifficulty(anwsers: list[tuple[str, float]], onlyexisting: bool):
+def calcDifficulty(anwsers: list[tuple[str, float]], onlyexisting: bool) -> list[tuple[str, float]]:
     existing = [x[0] for x in anwsers]
     for i in game.ANSWER_LIST:
         if i not in existing and not onlyexisting:
