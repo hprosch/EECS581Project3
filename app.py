@@ -18,6 +18,7 @@ Generative ARtificial Intelligence Usage Documentation and Listing:
 
 import json
 from pathlib import Path
+import random
 
 from flask import Flask, abort, render_template, jsonify, request
 from threading import Lock
@@ -56,9 +57,10 @@ def play():  # returns the game template or a 400 error - RPM 11.15
         "mode",
         "classic",
     )  # reads the mode query parameter, defaults to Classic - RPM 11.16
+    difficulty = request.args.get("difficulty", None)  # reads the difficulty query parameter - Daniel Van Dalsem 12/2/2026
     if mode not in GAME_MODES:
         abort(400, description="Unknown game mode")
-    return render_template("index.html", mode=mode, mode_label=GAME_MODES[mode])
+    return render_template("index.html", mode=mode, mode_label=GAME_MODES[mode], difficulty=difficulty)
 
 
 # check the word the player just submitted - RPM 11.4
@@ -183,8 +185,19 @@ def start_game():  # takes an optional JSON mode, returns the new game info or a
         if cfile.exists():
             answers = json.loads(cfile.read_text())
         result = getDiffecullty(answers, True)
-        print(result)
-        answer = result[0][0]
+        # if we are in adventure mode we assume that the data includes the diffuculty level
+        difficulty = data["difficulty"]
+        # shuffle the list so that we don't always get the same word for a given difficulty level
+        random.shuffle(result)
+        realdiff = 0
+        for i in result:
+            if str(i[1]) == difficulty:
+                print("found " + str(i))
+                print(i[1])
+                answer = i[0]
+                break
+        
+        print(difficulty)
         print(answer)
     # give this game its own ID and keep its details on the server - RPM 11.3
     game_id = uuid4().hex  # turns a new UUID into a hex string - RPM 11.3

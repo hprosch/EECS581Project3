@@ -18,6 +18,7 @@ const tiles = document.querySelectorAll(".tile");
 const buttons = document.querySelectorAll(".key");
 const status = document.querySelector("#status");
 const mode = document.body.dataset.mode; // reads Classic, Easy, or Hard from the page - RPM 11.16
+const difficulty = document.body.dataset.difficulty; // reads the difficulty from the page - Daniel Van Dalsem 12/2/2026
 const restartButton = document.querySelector("#restart-button"); // find the restart button in the page
 const hintButton = document.querySelector("#hint-button"); // find the hint button in the page
 const freeLetterButton = document.querySelector("#free-letter-button"); // finds the button only shown in Easy Mode - RPM 11.16
@@ -272,7 +273,7 @@ async function start_game() {
         const response = await fetch("/api/start", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mode }) // sends the selected mode when starting a session - RPM 11.16
+            body: JSON.stringify({ mode, difficulty }) // sends the selected mode and difficulty when starting a session - RPM 11.16
         });
         const result = await response.json();
         if (!response.ok || !result.game_id) {
