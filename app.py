@@ -186,7 +186,7 @@ def start_game():  # takes an optional JSON mode, returns the new game info or a
             answers = json.loads(cfile.read_text())
         result = getDiffecullty(answers, True)
         # if we are in adventure mode we assume that the data includes the diffuculty level
-        difficulty = data["difficulty"]
+        difficulty = data["diff"]
         # shuffle the list so that we don't always get the same word for a given difficulty level
         random.shuffle(result)
         realdiff = 0

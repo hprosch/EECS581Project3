@@ -18,7 +18,6 @@ const tiles = document.querySelectorAll(".tile");
 const buttons = document.querySelectorAll(".key");
 const status = document.querySelector("#status");
 const mode = document.body.dataset.mode; // reads Classic, Easy, or Hard from the page - RPM 11.16
-const difficulty = document.body.dataset.difficulty; // reads the difficulty from the page - Daniel Van Dalsem 12/2/2026
 const restartButton = document.querySelector("#restart-button"); // find the restart button in the page
 const hintButton = document.querySelector("#hint-button"); // find the hint button in the page
 const freeLetterButton = document.querySelector("#free-letter-button"); // finds the button only shown in Easy Mode - RPM 11.16
@@ -192,7 +191,35 @@ async function submit_guess() {
         if (result.won) {
             gameOver = true;
             set_status("You win!");
+            // Daniel Van Dalsem (12/2/2026) - continue to next difficulty if the player wins the current one on Adventure Mode
+            if(mode === "adventure"){
+                set_status("You win! Starting next difficulty...");
+                // bump the difficulty up by 1 with some randomization and restart the game
+                let offset = (Math.random() * 0.2 - 0.1);
+                let diff = document.body.dataset.difficulty;
+                let newDifficulty = ((parseFloat(diff) + 0.5) + offset); 
+                console.log("new difficulty: " + newDifficulty);
+                console.log("offset: " + offset);
+                // https://stackoverflow.com/questions/7342957/how-do-you-round-to-one-decimal-place-in-javascript
+                newDifficulty = Math.round(newDifficulty * 10) / 10; // rounds to one decimal place
+                console.log("new difficulty after rounding: " + newDifficulty);
+                // if greater than 5.2, they have won
+                if(newDifficulty > 5.2){
+                    set_status("You have completed all difficulties! Congratulations!");
+                } else {
+                    // set the new difficulty in the body data attribute
+                    document.body.dataset.difficulty = newDifficulty.toString();
+                    set_status(`You win! Starting difficulty ${newDifficulty}...`);
+                    // wait for 2 secs
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    // restart the game with the new difficulty
+                    reset_board(); // clear the board and keyboard
+                    set_status("Starting new game..."); // tell the player a new game is loading
+                    start_game(); // ask the server for a new game and answer
+                }
+
             set_hint("");
+            }
         } else if (result.game_over) {
             gameOver = true;
             set_status(`Game over. The answer was ${result.answer.toUpperCase()}.`);
@@ -267,13 +294,15 @@ document.addEventListener("keydown", function (event) {
     handle_key(event.key);
 });
 
+
 async function start_game() {
     restartButton.disabled = true;
     try {
+        diff = document.body.dataset.difficulty;
         const response = await fetch("/api/start", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ mode, difficulty }) // sends the selected mode and difficulty when starting a session - RPM 11.16
+            body: JSON.stringify({ mode, diff }) // sends the selected mode and difficulty when starting a session - RPM 11.16
         });
         const result = await response.json();
         if (!response.ok || !result.game_id) {
