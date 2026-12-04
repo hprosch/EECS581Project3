@@ -39,8 +39,13 @@ Generative Artificial Intelligence Usage Documentation and Listing:
                     </div>
                 </div>
             </div>
-            <!-- keep these as placeholders until the other game types are implemented - RPM 11.15 -->
-            <button type="button" class="start-option">Multiplayer</button> <!-- no link or game action yet - RPM 11.15 -->
+            <!-- Button for multiplayer mode -->
+            <button type="button" onclick = "multiplayer()" class="start-option">Multiplayer</button>
+	    <script>
+		function multiplayer(){
+			parent.window.location="{{ url_for('play', mode='multiplayer') }}";
+		}
+	    </script>
             <button type="button" class="start-option">Adventure</button> <!-- no link or game action yet - RPM 11.15 -->
         </div>
         <p id="start-status" role="status"></p>
