@@ -190,7 +190,18 @@ async function submit_guess() {
 
         if (result.won) {
             gameOver = true;
-            set_status("You win!");
+            //Checks if in multiplayer mode
+            if (result.autoPlay){
+                //If Player and Guesser Tied
+                if(result.autoTie){
+                    set_status("You Tied.")
+                //If Player won
+                } else {
+                    set_status("You Beat the Auto Guesser!")
+                }
+            //If in any single player mode
+            }else{
+                set_status("You win!");
             // Daniel Van Dalsem (12/2/2026) - continue to next difficulty if the player wins the current one on Adventure Mode
             if(mode === "adventure"){
                 set_status("You win! Starting next difficulty...");
@@ -218,11 +229,21 @@ async function submit_guess() {
                     start_game(); // ask the server for a new game and answer
                 }
 
+            }
             set_hint("");
             }
         } else if (result.game_over) {
             gameOver = true;
-            set_status(`Game over. The answer was ${result.answer.toUpperCase()}.`);
+            //If Guesser won
+            if (result.autoWin){
+                set_status(`Game over, the Auto Guesser won. The answer was ${result.answer.toUpperCase()}.`)
+            //If Player and Guesser Tied
+            }else if (result.autoTie){
+                set_status(`Game over, you both lost. The answer was ${result.answer.toUpperCase()}.`);
+            //If in single player mode
+            }else{
+                set_status(`Game over. The answer was ${result.answer.toUpperCase()}.`);
+            }
             set_hint("");
         } else {
             row++;
@@ -349,6 +370,8 @@ async function restart_game() { // resets the grid and starts a brand new game
     reset_board(); // clear the board and keyboard
     set_status("Starting new game..."); // tell the player a new game is loading
     await start_game(); // ask the server for a new game and answer
+    autoGuesses = 0 //Reset number of times autoGuesser guessed for restarting a multiplayer game
+    autoWon = false //Reset the autoGuesser won variable for restarting a multiplayer game
 } // end of restart_game
 
 async function show_hint() { // placeholder for the hint feature

@@ -41,6 +41,7 @@ GAME_MODES = {
     "adventure": "Adventure Mode",
     "easy": "Easy Mode",
     "hard": "Hard Mode",
+     "multiplayer": "Multiplayer Mode"
 }  # maps mode keys to labels - RPM 11.16
 
 
@@ -48,7 +49,6 @@ GAME_MODES = {
 @app.route("/")
 def home():  # renders the Jinja menu template - RPM 11.15
     return render_template("start.html")
-
 
 # open the game board in the mode the player picked - RPM 11.15
 @app.route("/play")
@@ -133,11 +133,49 @@ def check_guess(
         won or len(current_game["guesses"]) >= MAX_GUESSES
     )  # checks for a win or the guess limit - RPM 11.4
 
+    #All multiplayer related code in this function added by Wyatt Payne 12/3
+    #Variable for checking if in multiplayer mode
+    autoPlay = False
+    #Variable for checking if a tie occured
+    autoTie = False
+    #Variable for checking if the AutoGuesser won
+    autoWin = False
+
+    #For multiplayer mode, have the AutoGuesser make a guess after the player makes a valid guess
+    if current_game["mode"] == "multiplayer":
+        #State that game is in multiplayer mode
+        autoPlay = True
+        #Use Eden's auto guesser to make a guess based on its previous guesses or its base case
+        auto = autoGuess.NextBest(current_game["autoGuesses"], current_game["answer"])
+        #Add the auto guessers guess to its relative list of guesses
+        current_game["autoGuesses"].append(auto)
+        #If the player already won
+        if won:
+            #Tie
+            if auto == current_game["answer"]:
+                autoTie = True
+            #Else Player Wins
+        #If the player ran out of guesses
+        elif game_over:
+            #Player Loses
+            if auto == current_game["answer"]:
+                autoWin = True
+            #Tie
+            else:
+                autoTie = True
+        #Player still has guesses left
+        else:
+            #Player Loses
+            if auto == current_game["answer"]:
+                game_over = True
+                autoWin = True
+            #Else Keep Going
+
     if game_over:
         current_game["finished"] = True  # sets the flag later requests check - RPM 11.4
 
     # put together what the browser needs to show the result - RPM 11.4
-    result = {"valid": True, "colors": colors, "won": won, "game_over": game_over}
+    result = {"valid": True, "colors": colors, "won": won, "game_over": game_over, "autoPlay": autoPlay, "autoWin": autoWin, "autoTie": autoTie}
 
     # give the player the answer once their game is over - RPM 11.4
     if game_over:
@@ -206,6 +244,7 @@ def start_game():  # takes an optional JSON mode, returns the new game info or a
         "guesses": [],
         "mode": mode,
         "lock": Lock(),
+        "autoGuesses": [],
     }
     result = {"game_id": game_id, "mode": mode, "message": "Game started"}
     # start Easy Mode with no known letters and no free letters used yet - RPM 11.16
