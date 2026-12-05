@@ -21,7 +21,7 @@ Generative Artificial Intelligence Usage Documentation and Listing:
 	<!--links external source, CSS Stylesheet, to HTML -->
 	<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body data-mode="{{ mode }}"> <!-- passes the selected mode from Flask to the gameplay page - RPM 11.16 -->
+<body data-mode="{{ mode }}" data-difficulty="{{ difficulty }}"> <!-- passes the selected mode from Flask to the gameplay page - RPM 11.16 -->
 	<h1>Wordle</h1>
 	<!-- show which mode is being played when it is not Classic - RPM 11.16 -->
 	{% if mode != 'classic' %}<p>{{ mode_label }}</p>{% endif %} <!-- uses mode_label when mode is not classic - RPM 11.16 -->
