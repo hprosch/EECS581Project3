@@ -54,6 +54,24 @@ def NextBest(guesses, answer, answer_list = ANSWER_LIST, word_list = VALIDATION_
     if len(answer_list) == 1:
         return answer_list[0]
 
+    # The second guess is also pretty computationally bad so we only check the potential answers left and a 10th of the word list
+    if len(guesses) >= 1:
+        for i in range(len(word_list)//10):
+            word = word_list[i * 10]
+            h = Information(word, answer_list)
+            if h > best:
+                best_word = word
+                best = h
+
+        for word in answer_list:
+            h = Information(word, answer_list)
+            if h > best:
+                best_word = word
+                best = h
+        return best_word
+    
+    
+        
     # If not we test every potential guess to find the one that would give the highest information and return it
     for word in word_list:
         h = Information(word, answer_list)
@@ -160,3 +178,4 @@ def Validate(word, guess, info):
                 return False
 
     return True
+    
