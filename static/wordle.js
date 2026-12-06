@@ -187,6 +187,11 @@ async function submit_guess() {
                 : result.colors[index] === 2 ? "present" : "absent");
         }
         update_keyboard(guess, result.colors);
+	
+	//Updates the AutoGuessers result status if in multiplayer mode -- Wyatt Payne
+        if(mode === "multiplayer"){
+            document.getElementById("AutoStatus").textContent = result.autoDisplay;
+        }
 
         if (result.won) {
             gameOver = true;
@@ -202,6 +207,7 @@ async function submit_guess() {
             //If in any single player mode
             }else{
                 set_status("You win!");
+
             // Daniel Van Dalsem (12/2/2026) - continue to next difficulty if the player wins the current one on Adventure Mode
             if(mode === "adventure"){
                 set_status("You win! Starting next difficulty...");
