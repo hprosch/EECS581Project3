@@ -140,6 +140,8 @@ def check_guess(
     autoTie = False
     #Variable for checking if the AutoGuesser won
     autoWin = False
+    #String to be displayed in AutoStatus element in index.html
+    autoDisplay = "AutoGuesser's Result: "
 
     #For multiplayer mode, have the AutoGuesser make a guess after the player makes a valid guess
     if current_game["mode"] == "multiplayer":
@@ -155,6 +157,7 @@ def check_guess(
             if auto == current_game["answer"]:
                 autoTie = True
             #Else Player Wins
+            autoDisplay = ""
         #If the player ran out of guesses
         elif game_over:
             #Player Loses
@@ -163,19 +166,33 @@ def check_guess(
             #Tie
             else:
                 autoTie = True
+            autoDisplay = ""
         #Player still has guesses left
         else:
             #Player Loses
             if auto == current_game["answer"]:
                 game_over = True
                 autoWin = True
-            #Else Keep Going
+                autoDisplay = ""
+            #Neither player or AutoGuesser wins/loses, display colors of AutoGuesser's guess
+            else:
+                for i in game.ScoreGuess(auto, current_game["answer"]):
+                     #🩶💛💚
+                     #grey
+                     if i == 1:
+                         autoDisplay += "🩶"
+                     #yellow
+                     elif i == 2:
+                         autoDisplay += "💛"
+                     #green
+                     else:
+                         autoDisplay += "💚"
 
     if game_over:
         current_game["finished"] = True  # sets the flag later requests check - RPM 11.4
 
     # put together what the browser needs to show the result - RPM 11.4
-    result = {"valid": True, "colors": colors, "won": won, "game_over": game_over, "autoPlay": autoPlay, "autoWin": autoWin, "autoTie": autoTie}
+    result = {"valid": True, "colors": colors, "won": won, "game_over": game_over, "autoPlay": autoPlay, "autoWin": autoWin, "autoTie": autoTie, "autoDisplay":autoDisplay}
 
     # give the player the answer once their game is over - RPM 11.4
     if game_over:
