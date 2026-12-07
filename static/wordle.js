@@ -370,6 +370,12 @@ function reset_board() { // clears the grid and keyboard back to their starting 
     submitting = false; // clear any in-flight guess flag
     revealing = false; // clears any ongoing Free Letter request - RPM 11.16
     show_free_letters(null); // resets the reveal display for a new game - RPM 11.16
+    set_hint(""); // this clears the previous games hint RPM 12-6
+
+    // clears the ai oponent guess when starting a new game on multiplayer mode.
+    if (mode === "multiplayer") {
+        document.getElementById("AutoStatus").textContent = "";
+    }
 } // end of reset_board
 
 async function restart_game() { // resets the grid and starts a brand new game
