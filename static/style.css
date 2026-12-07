@@ -299,3 +299,51 @@ body {
         justify-content: center;
     }
 }
+
+/* Multiplayer game result panel - RPM 12.6 */
+#game-result {
+    position: absolute;
+    left: calc(100% + 60px);
+    top: 35px;
+    width: 320px;
+    text-align: center;
+}
+
+#result-title {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 0;
+}
+
+#result-message {
+    margin-top: 8px;
+}
+
+.result-loss {
+    color: #dc2626;
+}
+
+.result-win {
+    color: #6aaa64;
+}
+
+.result-tie {
+    color: #c9b458;
+}
+
+@media (max-width: 1100px) {
+    #game-result {
+        position: static;
+        width: 100%;
+        margin: 20px auto;
+    }
+
+    #result-title {
+        font-size: 32px;
+    }
+}
+
+.auto-tile {
+    display: grid;
+    place-items: center;
+}

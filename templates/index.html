@@ -55,6 +55,13 @@ Generative Artificial Intelligence Usage Documentation and Listing:
 			<div class="tile" data-index="{{ i }}"></div>
 			{% endfor %}
 		</div>
+
+		{% if mode == 'multiplayer' %}
+		<div id="game-result" role="status" hidden>
+			<h2 id="result-title"></h2>
+			<p id="result-message"></p>
+		</div>
+		{% endif %}
 	</div>
 
 	<div class="keyboard">

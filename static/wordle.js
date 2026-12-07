@@ -153,6 +153,30 @@ async function get_hint(){
             revealing = false;
         }
     }}
+
+// Displays the multiplayer outcome - RPM 12.6
+function show_game_result(result) {
+    const panel = document.getElementById("game-result");
+    const title = document.getElementById("result-title");
+    const message = document.getElementById("result-message");
+
+    if (result.autoTie) {
+        title.textContent = "TIE";
+        title.className = "result-tie";
+    } else if (result.won) {
+        title.textContent = "YOU WIN";
+        title.className = "result-win";
+    } else {
+        title.textContent = "GAME OVER";
+        title.className = "result-loss";
+    }
+
+    message.textContent =
+        `The answer was ${result.answer.toUpperCase()}.`;
+
+    panel.hidden = false;
+}
+
 async function submit_guess() {
     if (column !== 5 || !gameId || gameOver || submitting || revealing) { // also waits while a letter reveal is running - RPM 11.16
         return;
@@ -197,7 +221,7 @@ async function submit_guess() {
         if (mode === "multiplayer") {
             const autoBoard = document.getElementById("AutoStatus");
 
-            for (const color of result.autoColors) {
+            for (const [index, color] of result.autoColors.entries()) {
                 const tile = document.createElement("div");
 
                 tile.classList.add("tile", "auto-tile");
@@ -207,11 +231,19 @@ async function submit_guess() {
                     color === 2 ? "present" : "absent"
                 );
 
+                if (result.autoWin || (result.won && result.autoTie)) {
+                    tile.textContent = result.answer[index].toUpperCase();
+                }
                 autoBoard.appendChild(tile);
             }
 }
 
-        if (result.won) {
+        if (mode === "multiplayer" && result.game_over) {
+            gameOver = true;
+            show_game_result(result);
+            set_status("");
+            set_hint("");
+        } else if (result.won) {
             gameOver = true;
             //Checks if in multiplayer mode
             if (result.autoPlay){
@@ -393,6 +425,7 @@ function reset_board() { // clears the grid and keyboard back to their starting 
     // clears the ai oponent guess when starting a new game on multiplayer mode.
     if (mode === "multiplayer") {
         document.getElementById("AutoStatus").textContent = "";
+        document.getElementById("game-result").hidden = true;
     }
 } // end of reset_board
 
