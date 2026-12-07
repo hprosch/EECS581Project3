@@ -14,7 +14,7 @@ Generative Artificial Intelligence Usage Documentation and Listing:
                            3/5 and 4/5 cases to understand why a reveal was no longer available. - RPM 11.16
 */
 
-const tiles = document.querySelectorAll(".tile");
+const tiles = document.querySelectorAll(".board .tile");
 const buttons = document.querySelectorAll(".key");
 const status = document.querySelector("#status");
 const mode = document.body.dataset.mode; // reads Classic, Easy, or Hard from the page - RPM 11.16
@@ -188,10 +188,28 @@ async function submit_guess() {
         }
         update_keyboard(guess, result.colors);
 	
-	//Updates the AutoGuessers result status if in multiplayer mode -- Wyatt Payne
-        if(mode === "multiplayer"){
-            document.getElementById("AutoStatus").textContent = result.autoDisplay;
-        }
+	    //Updates the AutoGuessers result status if in multiplayer mode -- Wyatt Payne (Update 12-6: Replaced with below for appending autogeusser feedback tiles)
+        // if(mode === "multiplayer"){
+        //     document.getElementById("AutoStatus").textContent = result.autoDisplay;
+        // }
+        
+        // Append AutoGuesser feedback tiles - RPM 12.6
+        if (mode === "multiplayer") {
+            const autoBoard = document.getElementById("AutoStatus");
+
+            for (const color of result.autoColors) {
+                const tile = document.createElement("div");
+
+                tile.classList.add("tile", "auto-tile");
+
+                tile.classList.add(
+                    color === 3 ? "correct" :
+                    color === 2 ? "present" : "absent"
+                );
+
+                autoBoard.appendChild(tile);
+            }
+}
 
         if (result.won) {
             gameOver = true;
