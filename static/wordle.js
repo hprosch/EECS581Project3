@@ -14,7 +14,7 @@ Generative Artificial Intelligence Usage Documentation and Listing:
                            3/5 and 4/5 cases to understand why a reveal was no longer available. - RPM 11.16
 */
 
-const tiles = document.querySelectorAll(".tile");
+const tiles = document.querySelectorAll(".board .tile");
 const buttons = document.querySelectorAll(".key");
 const status = document.querySelector("#status");
 const mode = document.body.dataset.mode; // reads Classic, Easy, or Hard from the page - RPM 11.16
@@ -153,6 +153,30 @@ async function get_hint(){
             revealing = false;
         }
     }}
+
+// Displays the multiplayer outcome - RPM 12.6
+function show_game_result(result) {
+    const panel = document.getElementById("game-result");
+    const title = document.getElementById("result-title");
+    const message = document.getElementById("result-message");
+
+    if (result.autoTie) {
+        title.textContent = "TIE";
+        title.className = "result-tie";
+    } else if (result.won) {
+        title.textContent = "YOU WIN";
+        title.className = "result-win";
+    } else {
+        title.textContent = "GAME OVER";
+        title.className = "result-loss";
+    }
+
+    message.textContent =
+        `The answer was ${result.answer.toUpperCase()}.`;
+
+    panel.hidden = false;
+}
+
 async function submit_guess() {
     if (column !== 5 || !gameId || gameOver || submitting || revealing) { // also waits while a letter reveal is running - RPM 11.16
         return;
@@ -188,12 +212,38 @@ async function submit_guess() {
         }
         update_keyboard(guess, result.colors);
 	
-	//Updates the AutoGuessers result status if in multiplayer mode -- Wyatt Payne
-        if(mode === "multiplayer"){
-            document.getElementById("AutoStatus").textContent = result.autoDisplay;
-        }
+	    //Updates the AutoGuessers result status if in multiplayer mode -- Wyatt Payne (Update 12-6: Replaced with below for appending autogeusser feedback tiles)
+        // if(mode === "multiplayer"){
+        //     document.getElementById("AutoStatus").textContent = result.autoDisplay;
+        // }
+        
+        // Append AutoGuesser feedback tiles - RPM 12.6
+        if (mode === "multiplayer") {
+            const autoBoard = document.getElementById("AutoStatus");
 
-        if (result.won) {
+            for (const [index, color] of result.autoColors.entries()) {
+                const tile = document.createElement("div");
+
+                tile.classList.add("tile", "auto-tile");
+
+                tile.classList.add(
+                    color === 3 ? "correct" :
+                    color === 2 ? "present" : "absent"
+                );
+
+                if (result.autoWin || (result.won && result.autoTie)) {
+                    tile.textContent = result.answer[index].toUpperCase();
+                }
+                autoBoard.appendChild(tile);
+            }
+}
+
+        if (mode === "multiplayer" && result.game_over) {
+            gameOver = true;
+            show_game_result(result);
+            set_status("");
+            set_hint("");
+        } else if (result.won) {
             gameOver = true;
             //Checks if in multiplayer mode
             if (result.autoPlay){
@@ -375,6 +425,7 @@ function reset_board() { // clears the grid and keyboard back to their starting 
     // clears the ai oponent guess when starting a new game on multiplayer mode.
     if (mode === "multiplayer") {
         document.getElementById("AutoStatus").textContent = "";
+        document.getElementById("game-result").hidden = true;
     }
 } // end of reset_board
 

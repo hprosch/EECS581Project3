@@ -26,8 +26,8 @@ Generative Artificial Intelligence Usage Documentation and Listing:
 	<!-- show which mode is being played when it is not Classic - RPM 11.16 -->
 	{% if mode != 'classic' %}<p>{{ mode_label }}</p>{% endif %} <!-- uses mode_label when mode is not classic - RPM 11.16 -->
 	<p id="status" role="status" aria-live="polite"></p>
-	<!-- Displays results of auto guesser as green, yellow, and gray hearts - Wyatt Payne-->
-	{% if mode == 'multiplayer' %}<p id="AutoStatus"></p>{% endif %}
+	<!-- Displays results of auto guesser as green, yellow, and gray hearts - Wyatt Payne (Update 12-6: Ruben changed it to show on the side as mini wordle squares)-->
+	<!-- {% if mode == 'multiplayer' %}<p id="AutoStatus"></p>{% endif %} -->
 	<div class="controls">
 		<!-- return to the start menu instead of starting another game here - RPM 11.15 -->
 		<a class="control-button" href="{{ url_for('home') }}">Main Menu</a> <!-- url_for generates the link back to home() - RPM 11.15 -->
@@ -41,14 +41,29 @@ Generative Artificial Intelligence Usage Documentation and Listing:
 	<!-- give Easy Mode a place to show its free-letter results - RPM 11.16 -->
 	{% if mode == 'easy' %}<p id="free-letter-status" role="status"></p>{% endif %} <!-- adds the status element only for Easy Mode - RPM 11.16 -->
 	<p id="hint-notification" role="hint"></p>
-	<!--creates css class-->
-	<div class="board">
-		<!--essentially creates 30 different <div> eleemnts-->
-		{% for i in range(30) %}
-		<!--There are 30 instances of the class tile and it has an index assigned to it-->
-		<div class="tile" data-index="{{ i }}"></div>
-		{% endfor %}
+
+	<div class="board-container">
+		{% if mode == 'multiplayer' %}
+		<div class="auto-panel">
+			<div class="auto-label">AutoGuesser's Result:</div>
+			<div id="AutoStatus"></div>
+		</div>
+		{% endif %}
+
+		<div class="board">
+			{% for i in range(30) %}
+			<div class="tile" data-index="{{ i }}"></div>
+			{% endfor %}
+		</div>
+
+		{% if mode == 'multiplayer' %}
+		<div id="game-result" role="status" hidden>
+			<h2 id="result-title"></h2>
+			<p id="result-message"></p>
+		</div>
+		{% endif %}
 	</div>
+
 	<div class="keyboard">
 		<div class="keyboard-row">
 			<button type="button" class="key">Q</button>

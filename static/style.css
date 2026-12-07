@@ -251,3 +251,99 @@ body {
         animation: none;
     }
 }
+
+/* Multiplayer AutoGuesser board - RPM 12.6 */
+.board-container {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.auto-panel {
+    position: absolute;
+    right: calc(100% + 100px);
+    top: 0;
+}
+
+.auto-label {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    width: 100%;
+    white-space: nowrap;
+}
+
+#AutoStatus {
+    display: grid;
+    grid-template-columns: repeat(5, 35px);
+    gap: 5px;
+}
+
+.auto-tile {
+    width: 35px;
+    height: 35px;
+}
+
+/* Prevent overlap on smaller screens */
+@media (max-width: 900px) {
+    .auto-panel {
+        position: static;
+        margin-bottom: 20px;
+    }
+
+    .auto-label {
+        position: static;
+        margin-bottom: 6px;
+    }
+
+    #AutoStatus {
+        justify-content: center;
+    }
+}
+
+/* Multiplayer game result panel - RPM 12.6 */
+#game-result {
+    position: absolute;
+    left: calc(100% + 60px);
+    top: 35px;
+    width: 320px;
+    text-align: center;
+}
+
+#result-title {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 0;
+}
+
+#result-message {
+    margin-top: 8px;
+}
+
+.result-loss {
+    color: #dc2626;
+}
+
+.result-win {
+    color: #6aaa64;
+}
+
+.result-tie {
+    color: #c9b458;
+}
+
+@media (max-width: 1100px) {
+    #game-result {
+        position: static;
+        width: 100%;
+        margin: 20px auto;
+    }
+
+    #result-title {
+        font-size: 32px;
+    }
+}
+
+.auto-tile {
+    display: grid;
+    place-items: center;
+}
