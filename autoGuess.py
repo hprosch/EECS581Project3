@@ -1,7 +1,7 @@
 """
 Name(s): Ian Ruebelmann
 Creation Date: November 19th, 2026
-Project: Project 2 - Wordle Game
+Project: Project 3 - Wordle Game
 File Description: This file is responsible for taking the current gamestate and returning the "best guess" for that gamestate
 """
 import math

@@ -1,7 +1,7 @@
 """
 Name(s): Ian Ruebelmann
 Creation Date: October 30th, 2026
-Project: Project 2 - Wordle Game
+Project: Project 3 - Wordle Game
 File Description: This is the backend/gameplay function section. It is responsible for keeping a dictionary of used and unused characters,
                          aswell as validating and checking guesses to ensure they are valid guesses and sending them back the appropriate clues.
 
